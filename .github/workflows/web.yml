@@ -1,0 +1,62 @@
+name: TRADR SOL web
+on:
+  pull_request:
+    paths: ['apps/web/**', '.github/workflows/web.yml']
+  push:
+    branches: ['feat/tradr-sol-v1']
+    paths: ['apps/web/**', '.github/workflows/web.yml']
+permissions:
+  contents: read
+jobs:
+  local-replay:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tradr_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U postgres -d tradr_test'
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tradr_test
+      BETTER_AUTH_SECRET: ci-fixture-only-not-a-production-secret-0000
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npx tsx scripts/team.ts migrate
+      - run: npx tsx scripts/team.ts seed
+      - run: npm run typecheck
+      - run: npm test
+        env:
+          RUN_DB_TESTS: '1'
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm start > .next/e2e-server.log 2>&1 &
+      - run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000 >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - run: npm run test:e2e
+        env:
+          E2E_ALLOW_DB_CLOCK: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
