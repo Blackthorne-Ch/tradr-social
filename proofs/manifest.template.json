@@ -1,0 +1,17 @@
+{
+  "status": "template-no-deployment",
+  "editionId": null,
+  "cluster": null,
+  "programId": null,
+  "escrowAddress": null,
+  "sourceCommit": null,
+  "buildVerificationUrl": null,
+  "fundingAsset": "SOL",
+  "creditedLamports": null,
+  "rulesUrl": null,
+  "scoreboardDigest": null,
+  "fundingSignatures": [],
+  "finalizationSignature": null,
+  "finalizedPayouts": [],
+  "claimSignatures": []
+}

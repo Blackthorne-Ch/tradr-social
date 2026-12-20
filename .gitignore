@@ -1,0 +1,10 @@
+.env*
+!.env.example
+node_modules/
+dist/
+target/
+.anchor/
+*.pem
+*.key
+*keypair*.json
+.DS_Store

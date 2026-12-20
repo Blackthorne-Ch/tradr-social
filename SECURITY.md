@@ -1,0 +1,9 @@
+# Security assumptions and release policy
+
+**Status: reference code. No mainnet use, and no audit or absence of defects is claimed.**
+
+- **Eligibility is off-chain.** A hash/receipt makes a published leaderboard identifiable; it does not prove that the off-chain scoring or recipient mapping is fair. Keep the equivalent of a signed result manifest, use double review, and pin the rules and edition before submissions. Treat wallets as pseudonymous personal data when publishing leaderboard-to-wallet links.
+- **Upgrade control matters.** A malicious or compromised upgrade authority can replace the escrow program, regardless of the current source. Publicly publish the actual build correspondence, the authority policy, and whether upgrades are possible. Use safeguarded threshold signers for finalization and upgrades; keep those roles distinct in a production design. Do not remove upgrade rights permanently before validation and incident-response review.
+- **One edition, one accounting boundary.** Reconcile the supported funding instruction, credited balance, finalized entitlements, claims paid and any deadline refund. Keep wallet payouts in native SOL only for this reference. This code does not perform token swaps, pay on behalf of participants, or process protocol/creator fee sweeps.
+- **No wallet connect as auth.** Browser UI should neither request a signature nor construct a transfer merely because a wallet connects. A later wallet-to-profile proof is a separate, explicit action. Do not use any browser session or API response as an instruction to transfer funds.
+- **Independent review before exposure to real funds.** A local build, dependency audit or unit suite is not a security audit. An unreleased code snapshot can be public for review, with the warning intact. Do not publish any deployed address until independently verified on the stated cluster; never publish an upgrade keypair, signer seed, secret RPC endpoint or contestant dataset.

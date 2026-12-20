@@ -1,0 +1,540 @@
+{
+  "address": "8NdwCHCwvLQApeF7X5C1q1ba8YWUGW4MZPg2r26c2ZT",
+  "metadata": {
+    "name": "tradr_tape_escrow",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "claim",
+      "docs": [
+        "Requires the immutable winning wallet to sign and pay only to that same account."
+      ],
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "winner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  100,
+                  114,
+                  45,
+                  116,
+                  97,
+                  112,
+                  101,
+                  45,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.sponsor",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.edition_id",
+                "account": "Vault"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "rank_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "finalize",
+      "discriminator": [
+        171,
+        61,
+        218,
+        56,
+        127,
+        115,
+        12,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  100,
+                  114,
+                  45,
+                  116,
+                  97,
+                  112,
+                  101,
+                  45,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.sponsor",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.edition_id",
+                "account": "Vault"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "ranked_winners",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "ranking_digest",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fund",
+      "discriminator": [
+        218,
+        188,
+        111,
+        221,
+        152,
+        113,
+        174,
+        7
+      ],
+      "accounts": [
+        {
+          "name": "sponsor",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  100,
+                  114,
+                  45,
+                  116,
+                  97,
+                  112,
+                  101,
+                  45,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.sponsor",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.edition_id",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "docs": [
+        "No deposits by competitors. A sponsor creates a unique edition and fixes trust/deadlines."
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "sponsor",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  100,
+                  114,
+                  45,
+                  116,
+                  97,
+                  112,
+                  101,
+                  45,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "sponsor"
+              },
+              {
+                "kind": "arg",
+                "path": "edition_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "edition_id",
+          "type": "u64"
+        },
+        {
+          "name": "authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "closes_at",
+          "type": "i64"
+        },
+        {
+          "name": "finalize_before",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "refund_unfinalized",
+      "docs": [
+        "Only for a never-finalized edition, after the fixed deadline, to the original sponsor."
+      ],
+      "discriminator": [
+        1,
+        249,
+        250,
+        135,
+        58,
+        71,
+        219,
+        255
+      ],
+      "accounts": [
+        {
+          "name": "sponsor",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  100,
+                  114,
+                  45,
+                  116,
+                  97,
+                  112,
+                  101,
+                  45,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.sponsor",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.edition_id",
+                "account": "Vault"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidSchedule",
+      "msg": "Edition dates are outside the allowed schedule."
+    },
+    {
+      "code": 6001,
+      "name": "InvalidAuthority",
+      "msg": "Finalization authority is not allowed."
+    },
+    {
+      "code": 6002,
+      "name": "FundingClosed",
+      "msg": "Edition funding is closed."
+    },
+    {
+      "code": 6003,
+      "name": "ZeroAmount",
+      "msg": "Deposit amount must be positive."
+    },
+    {
+      "code": 6004,
+      "name": "WrongState",
+      "msg": "Edition state does not allow this action."
+    },
+    {
+      "code": 6005,
+      "name": "FinalizationClosed",
+      "msg": "Action is outside its finalization or refund window."
+    },
+    {
+      "code": 6006,
+      "name": "WinnerCount",
+      "msg": "Expected one to ten unique winners."
+    },
+    {
+      "code": 6007,
+      "name": "InsufficientPrize",
+      "msg": "Prize balance cannot provide at least one lamport per winner."
+    },
+    {
+      "code": 6008,
+      "name": "MissingDigest",
+      "msg": "A nonempty ranking digest is required."
+    },
+    {
+      "code": 6009,
+      "name": "InvalidRecipient",
+      "msg": "Recipient does not match the authorized wallet."
+    },
+    {
+      "code": 6010,
+      "name": "DuplicateWinner",
+      "msg": "Winner wallets must be unique."
+    },
+    {
+      "code": 6011,
+      "name": "InvalidRank",
+      "msg": "Winner rank is out of range."
+    },
+    {
+      "code": 6012,
+      "name": "AlreadyClaimed",
+      "msg": "This winning rank already claimed."
+    },
+    {
+      "code": 6013,
+      "name": "InsufficientVault",
+      "msg": "The vault does not have enough funds above its rent reserve."
+    },
+    {
+      "code": 6014,
+      "name": "Arithmetic",
+      "msg": "Arithmetic invariant failed."
+    }
+  ],
+  "types": [
+    {
+      "name": "Vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "edition_id",
+            "type": "u64"
+          },
+          {
+            "name": "sponsor",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "closes_at",
+            "type": "i64"
+          },
+          {
+            "name": "finalize_before",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "funded",
+            "type": "u64"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          },
+          {
+            "name": "winners_len",
+            "type": "u8"
+          },
+          {
+            "name": "winners",
+            "type": {
+              "array": [
+                "pubkey",
+                10
+              ]
+            }
+          },
+          {
+            "name": "claimed_mask",
+            "type": "u16"
+          },
+          {
+            "name": "ranking_digest",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

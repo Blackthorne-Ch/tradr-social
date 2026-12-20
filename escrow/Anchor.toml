@@ -1,0 +1,9 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[programs.localnet]
+tradr_tape_escrow = "8NdwCHCwvLQApeF7X5C1q1ba8YWUGW4MZPg2r26c2ZT"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
