@@ -77,4 +77,22 @@ suite('PostgreSQL boundaries, privacy and settlement',()=>{
     expect(JSON.stringify(tape)).not.toContain('ts_utc');
     expect((await settleRound(round.id)).settled).toBe(false);
   });
+  it('accumulates published R without rounding after the twentieth significant digit',async()=>{
+    const next=(await pool.query(`SELECT * FROM round WHERE challenge_id=(SELECT challenge_id FROM round WHERE id=$1) AND number=2`,[round.id])).rows[0];
+    const precise='0.12345678901234567890123456789';
+    // Isolate ranking arithmetic from replay: temporary published result fixtures.
+    const payload={status:'EXECUTED',entry:'100',exit:'101',quantity:'1',fees:'0',gross:'1',net:'1',r:precise,reason:'END',exitSeq:49};
+    try {
+      await pool.query('UPDATE result SET payload=$2 WHERE plan_id=$1',[receiptId,JSON.stringify(payload)]);
+      const planId=randomUUID();
+      await pool.query(`INSERT INTO plan(id,user_id,round_id,side,thesis,submitted_at) VALUES($1,$2,$3,'PASS','Ranking precision fixture',$4)`,[planId,user.id,next.id,next.open_at]);
+      await pool.query('INSERT INTO result(id,plan_id,payload) VALUES($1,$2,$3)',[randomUUID(),planId,JSON.stringify(payload)]);
+      await pool.query('UPDATE round SET settled_at=replay_end_at WHERE id=$1',[next.id]);
+      await clock(new Date(+next.replay_end_at+1000));
+      const row=(await leaderboard(user.id)).me;
+      expect(row?.r).toBe('0.24691357802469135780246913578');
+      expect(row?.worst).toBe(precise);
+    } finally { await pool.query('UPDATE round SET settled_at=$2 WHERE id=$1',[next.id,next.settled_at]); }
+  });
+
 });

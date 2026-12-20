@@ -12,12 +12,12 @@ Vérification locale sous Linux, Node 24.22.3, PostgreSQL 19 embarqué (processu
 | Migrations répétées, seed fictif, inspect et métriques CLI | Réussis |
 | `npm run typecheck` | Réussi |
 | Moteur pur Vitest | 41 tests réussis |
-| Intégration PostgreSQL | 5 tests réussis |
+| Intégration PostgreSQL | 6 tests réussis |
 | `node --test proofs/settlement.test.mjs` | 5 tests réussis |
 | `npm run build` | Réussi, pages et routes générées |
 | Playwright sur build production local | 6 tests réussis (35,2 s) |
 
-Commande qui exécute les 46 tests purs et DB, sur une DB locale dédiée, migrée et seedée :
+Commande qui exécute les 47 tests purs et DB, sur une DB locale dédiée, migrée et seedée :
 
 ```sh
 cd apps/web
@@ -32,7 +32,7 @@ Les tests DB créent des participants temporaires, avancent l’horloge, puis ne
 - Refus UTC exact à `lockAt`, soumission concurrente unique, reçu immuable au refresh, premier tick à +36 s, dernière bougie à replayEnd.
 - Aucun plan d’autrui, classement actif, résultat non réglé ou date source dans les DTO publics. Contextes des manches suivantes masqués jusqu’à leur ouverture. Bougies strictement limitées au préfixe autorisé.
 - Refus de règlement prématuré, deux workers concurrents et relance idempotente ; une ligne de résultat par plan.
-- Classement par score net puis pire manche, égalité persistante partagée ; absence, Pass et NO_FILL distincts, qualification finale par trois plans et une exécution.
+- Classement par score net puis pire manche, égalité persistante partagée ; absence, Pass et NO_FILL distincts, qualification finale par trois plans et une exécution. Une régression DB vérifie également la somme et la pire manche avec 29 décimales de R, sans arrondi après vingt chiffres significatifs.
 
 ## Parcours navigateur et captures
 
