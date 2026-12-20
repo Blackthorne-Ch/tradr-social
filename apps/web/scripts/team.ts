@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
@@ -184,6 +185,7 @@ async function inspect() {
   console.log(JSON.stringify({ now: await dbNow(), clock: (await pool.query('SELECT * FROM clock')).rows[0], challenges }, null, 2));
 }
 async function clock() {
+  if (process.env.NODE_ENV === 'production') throw new Error('Horloge de test interdite en production.');
   const speed = Number(flag('speed') ?? 1);
   if (!Number.isFinite(speed) || speed <= 0 || speed > 10000) throw new Error('Vitesse comprise entre 0 et 10000 (excluant zéro).');
   const at = flag('at') ? stamp(flag('at')) : await dbNow();
@@ -204,10 +206,22 @@ async function main() {
     case 'metrics': return console.log(JSON.stringify((await pool.query('SELECT name,value FROM metric ORDER BY name')).rows, null, 2));
     case 'clock': return clock();
     case 'worker': {
-      console.log('Worker local : règlement toutes les 1 s. Ctrl-C pour terminer.');
-      for (;;) { await settle(); await new Promise(resolve => setTimeout(resolve, 1000)); }
+      console.log('Worker : règlement toutes les 1 s. Arrêt gracieux sur SIGTERM.');
+      const controller=new AbortController();
+      const stop=()=>controller.abort();
+      process.once('SIGINT',stop);process.once('SIGTERM',stop);
+      const heartbeat=process.env.TRADR_WORKER_HEARTBEAT ?? '.runtime/worker-heartbeat';
+      try {
+        await mkdir(resolve(heartbeat,'..'),{recursive:true});
+        while(!controller.signal.aborted) {
+          await settle();
+          await writeFile(heartbeat,'ok',{mode:0o600});
+          await delay(1000,undefined,{signal:controller.signal}).catch(error=>{if(!controller.signal.aborted) throw error;});
+        }
+      } finally { process.off('SIGINT',stop);process.off('SIGTERM',stop); }
+      return;
     }
     default: console.log('team migrate | seed | validate FILE --authorized | import FILE --authorized | schedule [--start ISO] | inspect | settle [ROUND_ID] | worker | metrics | clock --speed N [--at ISO]');
   }
 }
-main().catch(error => { console.error(error instanceof Error ? error.message : 'Échec CLI'); process.exitCode = 1; }).finally(async () => { if (command !== 'worker' || process.exitCode) await pool.end(); });
+main().catch(error => { console.error(error instanceof Error ? error.message : 'Échec CLI'); process.exitCode = 1; }).finally(async () => { await pool.end(); });

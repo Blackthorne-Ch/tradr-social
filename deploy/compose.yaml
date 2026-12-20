@@ -1,0 +1,78 @@
+name: tradr-sol
+x-environment: &app-environment
+  NODE_ENV: production
+  TRADR_DEPLOYMENT: production
+  NEXT_TELEMETRY_DISABLED: '1'
+  DATABASE_URL: ${DATABASE_URL:?DATABASE_URL requis}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Origine HTTPS requise}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Secret de session requis}
+  TRADR_TRUSTED_ORIGINS: ${TRADR_TRUSTED_ORIGINS:-}
+  TRADR_TRUST_PROXY: ${TRADR_TRUST_PROXY:-1}
+x-app: &app
+  image: ${TRADR_IMAGE:-tradr-sol:release}
+  build:
+    context: ../apps/web
+    target: runtime
+  environment: *app-environment
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:uid=1000,gid=1000,mode=1777
+    - /app/.next/cache:uid=1000,gid=1000,mode=0700
+    - /app/.runtime:uid=1000,gid=1000,mode=0700
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 30s
+  logging:
+    driver: json-file
+    options: {max-size: '10m', max-file: '3'}
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tradr}
+      POSTGRES_DB: ${POSTGRES_DB:-tradr}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Mot de passe PostgreSQL requis}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  migrate:
+    <<: *app
+    restart: 'no'
+    command: [node, ops/team.mjs, migrate]
+    healthcheck: {disable: true}
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    <<: *app
+    restart: unless-stopped
+    ports: ['127.0.0.1:${WEB_PORT:-3000}:3000']
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  worker:
+    <<: *app
+    restart: unless-stopped
+    command: [node, ops/team.mjs, worker]
+    healthcheck:
+      test: [CMD, node, scripts/check-worker.mjs]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  ops:
+    <<: *app
+    profiles: [ops]
+    restart: 'no'
+    command: [node, ops/team.mjs, inspect]
+    healthcheck: {disable: true}
+    volumes: ['${TRADR_PRIVATE_DATA_DIR:-../private-data}:/private-data:ro']
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  database:

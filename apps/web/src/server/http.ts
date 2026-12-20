@@ -25,7 +25,7 @@ export function checkOrigin(request:Request) {
   if(request.headers.get('content-type')?.split(';')[0]!=='application/json') throw new ServiceError(415,'JSON requis.');
 }
 export async function quota(request:Request,userId:string,action:string) {
-  const ip=request.headers.get('x-real-ip')??'unknown';
+  const ip=process.env.TRADR_TRUST_PROXY==='1' ? request.headers.get('x-real-ip')??'unknown' : 'unknown';
   for(const scope of [userId,'ip:'+ip]) {
     const key=createHash('sha256').update(action+':'+scope).digest('hex');
     const r=await pool.query<{hits:number}>(`INSERT INTO quota(key,hits,expires_at) VALUES($1,1,clock_timestamp()+interval '1 minute') ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN quota.expires_at<clock_timestamp() THEN 1 ELSE quota.hits+1 END,expires_at=CASE WHEN quota.expires_at<clock_timestamp() THEN clock_timestamp()+interval '1 minute' ELSE quota.expires_at END RETURNING hits`,[key]);

@@ -15,3 +15,6 @@ test-results/
 .local/
 private-data/
 next-env.d.ts
+
+.runtime/
+apps/web/ops/

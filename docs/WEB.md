@@ -69,6 +69,10 @@ La programmation effectue un tirage uniforme entre actifs admissibles puis entre
 - Classement par somme de R net puis meilleure pire manche ; égalités persistantes partagées. Au final, trois plans et au moins un trade exécuté requis. Absence, Pass et NO_FILL sont distincts.
 - Better Auth gère les sessions en DB et les mots de passe. Validation des schémas, origine des mutations et quotas en DB. Le profil est un pseudo, pas une adresse de wallet déclarée. Le texte utilisateur est affiché comme texte, sans HTML.
 
+## Préparation de production
+
+Voir [DEPLOYMENT.md](DEPLOYMENT.md) pour l’image Docker, le worker, les migrations, les sondes de santé et le retour arrière. Ces fichiers ne publient pas l’application.
+
 ## Solana
 
 Le composant Wallet Adapter reprend `wallet/src/main.jsx` : connexion optionnelle et manuelle, copie d’adresse, déconnexion. Il ne demande ni signature ni transaction et ne lie pas l’adresse au profil. `escrow/`, `proofs/` et `wallet/` restent conservés comme références publiques. Le protocole est **non déployé**, expérimental et non audité. Le test SBF local utilisait un lock différent du lock public : aucune reproductibilité du build déployable n’est affirmée.

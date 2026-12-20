@@ -2,7 +2,7 @@
 
 La V1 web locale est dans [`apps/web`](apps/web). **Gratuit · Trades simulés · Aucun dépôt.**
 
-→ [Démarrage, règles, import privé et CLI](docs/WEB.md) · [Recette et captures](docs/VALIDATION.md)
+→ [Démarrage, règles, import privé et CLI](docs/WEB.md) · [Recette et captures](docs/VALIDATION.md) · [Préparation du déploiement](docs/DEPLOYMENT.md)
 
 `wallet/`, `escrow/` et `proofs/` sont conservés comme références publiques de la baseline `74eab0a451584662f4c37a94e7749cb1dbd8afa8`. Aucun déploiement, mint, ordre, swap ni mouvement de fonds n’est requis ou réalisé par l’application.
 

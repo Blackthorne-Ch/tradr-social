@@ -11,7 +11,7 @@ export const auth = betterAuth({
   emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24, cookieCache: { enabled: false } },
   rateLimit: { enabled: true, storage: 'database', window: 60, max: 30 },
-  advanced: { database: { generateId: () => crypto.randomUUID() } },
+  advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] }, database: { generateId: () => crypto.randomUUID() } },
   databaseHooks: {
     user: { create: {
       before: async (user) => {
