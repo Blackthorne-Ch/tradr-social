@@ -1,0 +1,20 @@
+import Link from 'next/link';
+import { Arrow } from '@/components/icons';
+
+function HeroTape() {
+  return <div className="hero-terminal" aria-label="Illustration d’un plan de replay, données fictives">
+    <div className="terminal-top"><span><i />TRADR TAPE</span><span>REPLAY / 001</span></div>
+    <div className="hero-plot"><div className="plot-label"><span>LE PLAN AVANT.</span><b>LA PREUVE APRÈS.</b></div><svg viewBox="0 0 600 270" fill="none" role="img" aria-label="Graphique illustratif avec une zone future masquée"><defs><pattern id="grid" width="60" height="54" patternUnits="userSpaceOnUse"><path d="M60 0H0V54" stroke="#fff" strokeOpacity=".1" /></pattern><pattern id="diagonal" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#fff" strokeOpacity=".06" /></pattern></defs><rect width="600" height="270" fill="url(#grid)"/><path d="M0 220l20 8 20-30 20 9 20-41 20 14 20-8 20-45 20 17 20-44 20 13 20-30 20 8 20-26 20 22 20-42 20 8 20-34" stroke="#62b6af" strokeWidth="2.5"/><path d="M360 0v270" stroke="#fff" strokeDasharray="4 5" strokeOpacity=".7"/><rect x="361" width="239" height="270" fill="url(#diagonal)"/><path d="M360 128h240" stroke="#fff" strokeOpacity=".2" strokeDasharray="4 4"/><circle cx="360" cy="74" r="5" fill="#8accc3"/><rect x="396" y="106" width="170" height="44" fill="#22282a" stroke="#43494b"/><text x="481" y="133" textAnchor="middle" fill="#f6f6f7" fontFamily="monospace" fontSize="12">À TOI DE CALL.</text></svg><span className="illustration-note">ILLUSTRATION · DONNÉES FICTIVES</span></div>
+    <div className="terminal-decisions"><span>01 <b>LONG ↗</b></span><span>02 <b>SHORT ↘</b></span><span>03 <b>PASS —</b></span></div>
+    <div className="terminal-foot"><span>PLAN VERROUILLÉ</span><span>→ REPLAY → TAPE</span></div>
+  </div>;
+}
+export default function Home() { return <>
+  <section className="hero">
+    <div className="hero-copy"><p className="eyebrow"><span className="small-line" /> LE MARCHÉ N’ATTEND PAS TON AVIS</p><h1>Facile à call après.<br /><span>Fais-le avant.</span></h1><p className="hero-lede">Un graphique. Trois décisions. Tu verrouilles ton plan, le marché se révèle. Le classement garde la trace.</p><div className="hero-actions"><Link href="/arena" className="button button-primary">Entrer dans l’Arena <Arrow /></Link><Link href="/demo" className="button button-quiet">Tester sans compte <span>↗</span></Link></div><p className="hero-fine">Gratuit · Trades simulés · Aucun dépôt</p></div>
+    <HeroTape />
+  </section>
+  <div className="format-bar"><span><b>01</b> ACTIF ANNONCÉ</span><span><b>03</b> MANCHES</span><span><b>60</b> MINUTES</span><span><b>100</b> UNITÉS DE RISQUE / MANCHE</span></div>
+  <section className="how-section"><div className="section-heading"><div><p className="eyebrow">CALL IT BEFORE. REPLAY IT AFTER.</p><h2>Le replay remet les pendules à l’heure.</h2></div><span className="section-index">[ LE FORMAT ]</span></div><div className="steps-grid"><article><span className="step-number">01 <i>↗</i></span><h3>Pose ton plan.</h3><p>Long, Short ou Pass. Un stop, un objectif, une thèse. Tu décides avant de voir la suite.</p><span className="step-timing">04 MIN · SOUMISSION</span></article><article><span className="step-number">02 <i>→</i></span><h3>Regarde le marché répondre.</h3><p>Vingt bougies se dévoilent. Ton plan reste verrouillé. Même actif, même risque pour tout le monde.</p><span className="step-timing">12 MIN · REPLAY</span></article><article><span className="step-number">03 <i>≡</i></span><h3>Laisse parler le Tape.</h3><p>Le plan original, les frais simulés, le résultat net en R. Tout se consulte après règlement.</p><span className="step-timing">04 MIN · DÉBRIEF</span></article></div></section>
+  <section className="home-bottom"><div><p className="eyebrow">PAS BESOIN D’UN WALLET POUR AVOIR UN AVIS.</p><h2>Le classement se gagne<br />avec des décisions.</h2><p>BTC/USD, ETH/USD ou SOL/USD. Aucun ordre réel, aucun dépôt.<br />Un tournoi de replay pour voir ce que valent tes calls.</p></div><Link href="/classement" className="button button-light">Voir le classement <Arrow /></Link></section>
+</>; }

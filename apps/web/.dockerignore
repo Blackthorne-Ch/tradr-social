@@ -1,0 +1,17 @@
+node_modules
+.next
+.local
+.runtime
+.env*
+!.env.example
+private-data
+public
+*.pem
+*.key
+*keypair*.json
+**/*.test.ts
+tests
+test-results
+playwright-report
+*.tsbuildinfo
+ops

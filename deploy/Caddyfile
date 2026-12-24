@@ -1,0 +1,13 @@
+# Exemple pour Caddy installé sur le serveur, avec le web lié à 127.0.0.1:3000.
+# Charger uniquement au moment du déploiement autorisé : Caddy peut demander un certificat.
+{$TRADR_HOSTNAME} {
+    request_body {
+        max_size 64KB
+    }
+    reverse_proxy 127.0.0.1:3000 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+    header Strict-Transport-Security "max-age=31536000"
+}
